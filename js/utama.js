@@ -4,6 +4,8 @@
   const T = THREE, R = Ruang, U = R.U, $ = (q) => document.querySelector(q), badan = document.body;
   const kanvas = $('#layar'), pintu = $('#pintu'), panel = $('#panel'), isiPanel = panel.querySelector('.isi'), kendali = $('#kendali'), tanda = $('#tanda'), petunjuk = $('#petunjuk'), bar = $('.bar');
   const sentuh = matchMedia('(pointer: coarse)'), tenang = matchMedia('(prefers-reduced-motion: reduce)'), uji = /[?&]uji\b/.test(location.search);
+  /* 0 = biasa, 1 atau 2 = mutu ringan setelah gambar 3D pernah terputus di kunjungan ini */
+  const ringan = (() => { try { return +sessionStorage.getItem('ringan') || 0; } catch (e) { return 0; } })(), simpan = (n) => { try { sessionStorage.setItem('ringan', n); } catch (e) { /* penyimpanan ditutup */ } };
   let gl, adegan, K, layar, pantulan, suasana, home, skills, pajangan, experience, lantai, jalan = false, dalam = false, waktu = 0, tingkat = 0, nyalaLampu = 0;
 
   /* ---------- benda yang bisa diklik ---------- */
@@ -16,14 +18,12 @@
     badan.classList.toggle('teks', ya); $('#teks').setAttribute('aria-pressed', ya); if (ya) { berhenti(); tutup(true); R.suara && R.suara.jeda(true); } else { ukur(); mulai(); R.suara && R.suara.jeda(false); window.scrollTo(0, 0); }
     ya && badan.classList.remove('awal');
   }
-  const bisa3D = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } };
-
   /* ---------- ukuran dan mutu gambar ---------- */
-  const MUTU = [{ dpr: 2, luas: 3.2e6, pantul: .5, sampel: 4 }, { dpr: 1.5, luas: 1.9e6, pantul: .4, sampel: 4 }, { dpr: 1.15, luas: 1.15e6, pantul: .3, sampel: 2 }, { dpr: .85, luas: 6.5e5, pantul: 0, sampel: 0 }];
+  const MUTU = [{ dpr: 2, luas: 2.4e6, pantul: .5, sampel: 4 }, { dpr: 1.5, luas: 1.7e6, pantul: .4, sampel: 4 }, { dpr: 1.2, luas: 1.15e6, pantul: .3, sampel: 2 }, { dpr: 1, luas: 7.5e5, pantul: 0, sampel: 0 }];
   function ukur() {
-    if (!gl || !suasana) return; /* layar bisa berubah ukuran selagi ruangan dimuat */ const w = innerWidth, h = innerHeight, m = MUTU[tingkat]; if (!w || !h) return;
+    if (!gl || !suasana || hilang) return; /* layar bisa berubah ukuran selagi ruangan dimuat */ const w = innerWidth, h = innerHeight, m = MUTU[tingkat]; if (!w || !h) return;
     const d = Math.min(devicePixelRatio || 1, m.dpr, Math.sqrt(m.luas / (w * h))); gl.setPixelRatio(d); gl.setSize(w, h, false);
-    const W = Math.max(2, Math.floor(w * d)), H = Math.max(2, Math.floor(h * d)); layar.ukuran(W, H, m.sampel); if (m.pantul) pantulan.ukuran(W * m.pantul, H * m.pantul);
+    const W = Math.max(2, Math.floor(w * d)), H = Math.max(2, Math.floor(h * d)); layar.ukuran(W, H, R.hp ? Math.min(2, m.sampel) : m.sampel); if (m.pantul) pantulan.ukuran(W * m.pantul, H * m.pantul);
     K.panel.atas = bar.offsetHeight; hitungPanel(); K.ukuran(w, h);
   }
   /* bagian layar yang tertutup panel, supaya benda yang didekati selalu berada di ruang kosong */
@@ -107,7 +107,7 @@
       if (!tekan.mode && Math.hypot(X, Y) > (e.pointerType === 'mouse' ? 5 : 9)) {
         tanda.classList.remove('ada'); const datar = Math.abs(X) > Math.abs(Y) * .8;
         if (K.fokus) tekan.mode = fokusKini.bingkai ? 'foto' : fokusKini.putar ? 'putar' : 'diam';
-        else if (tekan.o && tekan.o.geserFoto && !K.bisaGeser()) tekan.mode = 'foto'; else tekan.mode = datar ? 'geser' : 'tegak';
+        else if (tekan.o && tekan.o.geserFoto && (e.pointerType === 'mouse' || !K.bisaGeser())) tekan.mode = 'foto'; else tekan.mode = datar ? 'geser' : 'tegak';
         if (tekan.mode === 'foto') tekan.b = (K.fokus ? fokusKini : tekan.o).bingkai; kanvas.style.cursor = 'grabbing';
       }
       if (tekan.mode === 'geser') { tekan.vx = R.campur(tekan.vx, dx, .5); if (K.bisaGeser()) { K.geserkan(-dx * K.meterPerPx()); /* usapan yang dimulai di ujung dinding membawa ke dinding berikutnya */ const [a, b] = K.rentang; if ((dx < 0 && tekan.g0 > b - .3) || (dx > 0 && tekan.g0 < a + .3)) tekan.lewat += dx; } else tekan.lewat += dx; } else if (tekan.mode === 'foto' && tekan.b) { const w = lebarLayar(tekan.b.foto); tekan.b.tarik(dx / w); } else if (tekan.mode === 'putar') { const b = fokusKini.batasPutar || .95; K.orbitTujuX = R.jepit(K.orbitTujuX - dx * .006, -b, b); K.orbitTujuY = R.jepit(K.orbitTujuY + dy * .004, -.12, Math.min(b, .55)); }
@@ -153,32 +153,57 @@
     const p = MUTU[tingkat].pantul && K.kam.position.y < 9; U.uPantulKuat.value = p ? 1 : 0; if (p) pantulan.gambar(adegan, K.kam);
     gl.setRenderTarget(layar.target); gl.clear(); gl.render(adegan, K.kam); layar.selesai(null);
   }
-  let akhir = 0, hitung = 0, jumlah = 0, lambat = 0, id = 0;
+  let akhir = 0, hitung = 0, jumlah = 0, lambat = 0, id = 0, semula = null, tetap = false;
   function putar(w) {
-    id = requestAnimationFrame(putar); const d = Math.min(.25, (w - akhir) / 1000); akhir = w; langkah(Math.min(d, .05)); gambar();
-    /* bila perangkat tersendat, mutu gambar diturunkan sedikit demi sedikit */
-    if (d < .24) { jumlah += d; hitung++; } if (hitung >= 45) { const r = jumlah / hitung; jumlah = hitung = 0; lambat = r > .0265 ? lambat + 1 : 0; if (lambat >= 2 && tingkat < MUTU.length - 1) { tingkat++; lambat = -1; ukur(); } }
+    id = requestAnimationFrame(putar); const d = Math.min(.25, (w - akhir) / 1000); akhir = w;
+    for (let s = d; s > .0005; s -= .05) langkah(Math.min(s, .05)); /* bingkai yang lambat tidak membuat gerakan ikut melambat */
+    gambar(); if (!tetap) aturMutu(d);
   }
-  function mulai() { if (jalan || uji || !gl) return; jalan = true; akhir = performance.now(); jumlah = hitung = 0; id = requestAnimationFrame(putar); }
+  /* bila perangkat tersendat, mutu gambar diturunkan sedikit demi sedikit; bila ternyata tidak menolong (misalnya layar memang dibatasi 30 gambar per detik), mutu semula dikembalikan */
+  function aturMutu(d) {
+    if (d < .24) { jumlah += d; hitung++; } if (hitung < 45) return; const r = jumlah / hitung; jumlah = hitung = 0;
+    if (r <= .0265) { lambat = 0; return; } if (++lambat < 2) return;
+    if (tingkat < MUTU.length - 1) { if (!semula) semula = { tingkat, r }; tingkat++; lambat = 0; ukur(); return; }
+    tetap = true; if (semula && r > semula.r * .85) { tingkat = semula.tingkat; ukur(); }
+  }
+  function mulai() { if (jalan || uji || !gl || hilang) return; jalan = true; akhir = performance.now(); jumlah = hitung = 0; id = requestAnimationFrame(putar); }
   function berhenti() { jalan = false; cancelAnimationFrame(id); }
 
   /* ---------- memuat ---------- */
   async function muat() {
     const total = 26; let n = 0; const batang = $('.muat'), maju = (x) => { n++; const p = Math.min(100, Math.round(n / total * 100)); batang.firstElementChild.style.transform = `scaleX(${p / 100})`; batang.setAttribute('aria-valuenow', p); return x; };
     T.ColorManagement.enabled = false;
+    R.hp = sentuh.matches && Math.min(screen.width, screen.height) < 600;
+    kanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!keluar) terputus(); }); kanvas.addEventListener('webglcontextrestored', () => { if (hilang && !keluar) sambung(); });
     gl = new T.WebGLRenderer({ canvas: kanvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: uji }); gl.setClearColor(0x000207, 1); gl.outputColorSpace = T.LinearSRGBColorSpace; gl.info.autoReset = true;
     const x = gl.extensions; R.tipeHDR = x.has('EXT_color_buffer_float') || x.has('EXT_color_buffer_half_float') ? T.HalfFloatType : T.UnsignedByteType;
-    R.aniso = Math.min(8, gl.capabilities.getMaxAnisotropy()); R.hemat = (navigator.deviceMemory && navigator.deviceMemory <= 4) || gl.capabilities.maxTextureSize < 4096; if (R.hemat) tingkat = 1;
-    kanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); berhenti(); }); kanvas.addEventListener('webglcontextrestored', () => location.reload());
+    R.aniso = Math.min(8, gl.capabilities.getMaxAnisotropy()); R.hemat = (navigator.deviceMemory && navigator.deviceMemory <= 4) || gl.capabilities.maxTextureSize < 4096 || ringan > 0; if (R.hemat) tingkat = ringan ? 2 : 1;
+    let rusak = 0; gl.debug.onShaderError = () => { rusak++; }; R.kirim = (t) => { if (!hilang) gl.initTexture(t); };
     adegan = new T.Scene(); adegan.matrixWorldAutoUpdate = true; K = R.kamera = R.buatKamera(); K.tenang = tenang.matches; tenang.addEventListener('change', () => { K.tenang = tenang.matches; });
     const huruf = Promise.all(['700 20px "Chakra Petch"', '500 20px "Chakra Petch"', '450 20px Archivo', '600 20px Archivo'].map((f) => document.fonts.load(f))).catch(() => 0);
     R.lingkunganKosong(); layar = R.buatLayar(gl); pantulan = R.buatPantulan(gl);
-    await R.muatRuangan(gl, adegan, maju); suasana = R.suasana = R.buatSuasana(adegan); suasana.perbarui(1, 0); R.fotoLingkungan(gl, adegan); await huruf;
+    await R.muatRuangan(gl, adegan, maju); suasana = R.suasana = R.buatSuasana(adegan); suasana.perbarui(1, 0); await susunBahan(); R.fotoLingkungan(gl, adegan); await huruf;
     home = await R.buatHome(adegan, maju); skills = await R.buatSkills(adegan, maju); pajangan = R.buatPajangan(adegan); experience = R.buatExperience(adegan); experience.tampil = true; lantai = R.buatLantai(adegan);
-    const awal = Math.max(0, R.nomor(location.hash.slice(1))); ukur(); K.awal(awal); tandaiMenu(awal); langkah(.016); gambar(); batang.firstElementChild.style.transform = 'scaleX(1)';
+    const awal = Math.max(0, R.nomor(location.hash.slice(1))); ukur(); K.awal(awal); await siapkan(); tandaiMenu(awal); langkah(.016); gambar(); if (rusak || hilang) throw new Error('Bahan 3D gagal disiapkan'); batang.firstElementChild.style.transform = 'scaleX(1)';
   }
+  /* Semua bahan dan gambar dikirim ke kartu grafis sedikit demi sedikit di balik pintu. Kalau menunggu sampai terlihat, puluhan gambar terkirim sekaligus saat berpindah dinding. */
+  const susunBahan = () => (gl.extensions.has('KHR_parallel_shader_compile') ? gl.compileAsync(adegan, K.kam) : gl.compile(adegan, K.kam));
+  async function siapkan() {
+    await susunBahan(); const gbr = new Set();
+    adegan.traverse((o) => { for (const m of [].concat(o.material || [])) { if (m.map) gbr.add(m.map); for (const k in m.uniforms) { const t = m.uniforms[k].value; if (t && t.isTexture && !t.isRenderTargetTexture && !t.isCubeTexture) gbr.add(t); } } });
+    for (const t of gbr) { if (hilang) return; const a = performance.now(); gl.initTexture(t); if (performance.now() - a > 3) await R.jeda(); }
+  }
+
+  /* ---------- kartu grafis berhenti ---------- */
+  /* Browser bisa mematikan gambar 3D kapan saja, misalnya saat memori habis. Ruangan dimuat ulang sekali dengan mutu ringan; bila masih gagal, versi teks yang ditampilkan. */
+  let hilang = false, keluar = false, jamPulih = 0;
+  function terputus() { if (hilang) return; hilang = true; berhenti(); tutup(true); R.suara && R.suara.jeda(true); badan.classList.add('terputus'); clearTimeout(jamPulih); jamPulih = setTimeout(() => gagal(new Error('Gambar 3D terputus')), 5000); }
+  function sambung() { clearTimeout(jamPulih); if (ringan > 1) { gagal(new Error('Gambar 3D terputus lagi')); return; } simpan(ringan + 1); location.reload(); }
+  addEventListener('pagehide', (e) => { if (!e.persisted && gl && !hilang) { keluar = true; berhenti(); gl.forceContextLoss(); } }); /* memori kartu grafis langsung dilepas saat halaman ditutup */
+  $('#ulang')?.addEventListener('click', () => { simpan(1); location.reload(); });
+
   function masuk() {
-    if (dalam) return; dalam = true; badan.classList.remove('awal'); badan.classList.add('ruang'); pintu.classList.add('buka'); setTimeout(() => { pintu.hidden = true; }, 1400);
+    if (dalam || hilang) return; dalam = true; badan.classList.remove('awal'); badan.classList.add('ruang'); pintu.classList.add('buka'); setTimeout(() => { pintu.hidden = true; }, 1400);
     R.suara = R.buatSuara(); if (R.suara) { R.pasangMusik(); R.suara.mulai(); $('#suara').setAttribute('aria-pressed', 'true'); }
     if (!K.no && !K.tenang) K.masuk(); ukur(); tampilPetunjukNanti(); mulai();
   }
@@ -198,11 +223,12 @@
   $('#suara').addEventListener('click', () => { if (!R.suara) return; const b = !R.suara.bisu; R.suara.senyap(b); $('#suara').setAttribute('aria-pressed', !b); });
   $('#teks').addEventListener('click', () => { if (badan.classList.contains('tanpa3d')) return; const ya = !badan.classList.contains('teks'); modeTeks(ya); if (!ya && !dalam) { badan.classList.add('awal'); pintu.hidden = false; } });
   $('#masuk').addEventListener('click', masuk); $('#masuk-teks').addEventListener('click', () => { pintu.hidden = true; modeTeks(true); $('#home').scrollIntoView(); });
-  addEventListener('resize', () => { ukur(); K && tandaiMenu(K.no); if (uji && K) { langkah(.016); gambar(); } });
+  addEventListener('resize', () => { if (!R.siap || hilang) return; ukur(); tandaiMenu(K.no); if (uji) { langkah(.016); gambar(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { berhenti(); R.suara && R.suara.jeda(true); } else if (dalam && !badan.classList.contains('teks')) { mulai(); R.suara && R.suara.jeda(false); } });
   addEventListener('hashchange', () => { const n = R.nomor(location.hash.slice(1)); if (n >= 0 && dalam) pergi(n); });
 
-  const gagal = (e) => { console.error(e); badan.classList.add('tanpa3d'); pintu.hidden = true; modeTeks(true); };
+  function gagal(e) { console.error(e); hilang = true; badan.classList.remove('terputus'); badan.classList.add('tanpa3d'); pintu.hidden = true; $('#maaf')?.removeAttribute('hidden'); modeTeks(true); }
   R.main = { langkah, gambar, pergi, buka, tutup, sebelah, masuk, ukur, ketuk, cari, get K() { return K; }, get tingkat() { return tingkat; }, set tingkat(v) { tingkat = v; ukur(); }, get gl() { return gl; } };
-  if (!bisa3D()) gagal(new Error('WebGL 2 tidak tersedia')); else muat().then(() => { K.saatTiba = (i) => tampilPetunjuk(R.STASIUN[i].id); pasangMasukan(); $('#masuk').disabled = false; badan.classList.add('siap'); R.siap = true; home.susul(); }).catch(gagal);
+  if (ringan) $('.catatan').textContent = 'The 3D view restarted in a lighter mode';
+  muat().then(() => { ukur(); tandaiMenu(K.no); K.saatTiba = (i) => tampilPetunjuk(R.STASIUN[i].id); pasangMasukan(); $('#masuk').disabled = false; badan.classList.add('siap'); R.siap = true; home.susul(); }).catch(gagal);
 })();

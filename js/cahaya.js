@@ -27,7 +27,11 @@
   const DERAU = /* glsl */`
     float acak1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
     float acak2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`;
-  R.GLSL = { DERAU };
+  /* satu piksel yang hitungannya rusak (bukan angka) tidak boleh menyebar menjadi lingkaran putih lewat efek pendar */
+  const UTUH = /* glsl */`
+    float utuh1(float x) { return isnan(x) || isinf(x) || !(x >= 0.) ? 0. : min(x, 60.); }
+    vec3 utuh(vec3 c) { return vec3(utuh1(c.r), utuh1(c.g), utuh1(c.b)); }`;
+  R.GLSL = { DERAU, UTUH };
 
   /* ---------- bahan ruangan ---------- */
   const ALBEDO = { bilah: .30, dinding: .30, panel: .34, plafon: .22, balok: .34, lantai: .17, logam: .40, batu: .60, marmer: .34, kayu: .42, kain: .52, kertas: .8, karet: .3, cat: .5, lampu: .9, emas: .55, perunggu: .5, pita: .55, kaca2: .2 };
@@ -97,8 +101,8 @@
           #endif
           #if LANTAI
             /* ubin besar yang mengilap */
-            vec2 u = vW.xz / 2.; vec2 f = abs(fract(u) - .5); float sb = smoothstep(.4985, .4950, max(f.x, f.y)); c *= mix(.6, 1., sb);
-            float fr = .085 + .60 * pow(1. - max(dot(n, v), 0.), 3.4);
+            vec2 u = vW.xz / 2.; vec2 f = abs(fract(u) - .5); float sb = 1. - smoothstep(.4950, .4985, max(f.x, f.y)); c *= mix(.6, 1., sb);
+            float fr = .085 + .60 * pow(max(1. - max(dot(n, v), 0.), 0.), 3.4);
             vec2 pu = vP.xy / vP.w, g = (D.rb - .5) * .0035; vec3 pr = texture(uPantul, pu + g).rgb * .4; float k = .0014;
             pr += texture(uPantul, pu + g + vec2(k, k * 2.)).rgb * .15 + texture(uPantul, pu + g + vec2(-k, k * 2.)).rgb * .15;
             pr += texture(uPantul, pu + g + vec2(k, -k * 3.)).rgb * .15 + texture(uPantul, pu + g + vec2(-k, -k * 3.)).rgb * .15;
@@ -118,7 +122,7 @@
             #if MULIA
               e = mix(e, vec3(dot(e, vec3(.3, .4, .3))) * 1.5, .7);
             #endif
-            float fre = pow(1. - max(dot(n, v), 0.), 5.);
+            float fre = pow(max(1. - max(dot(n, v), 0.), 0.), 5.);
             vec3 F = mix(uF0.rgb, vec3(1.), fre * (1. - kasar));
             vec3 h = normalize(normalize(vec3(.45 * sign(-vW.x), .85, 0.)) + v);
             float sp = pow(max(dot(n, h), 0.), mix(220., 24., kasar)) * (1.2 - kasar);
@@ -150,7 +154,7 @@
   R.bahanKaca = () => new T.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
     vertexShader: 'varying vec3 vW, vN; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: 'varying vec3 vW, vN; void main() { float f = 1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))); gl_FragColor = vec4(vec3(.10, .32, .60) * (pow(f, 2.5) * 1.6 + .03), 1.); }',
+    fragmentShader: 'varying vec3 vW, vN; void main() { float f = max(1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))), 0.); gl_FragColor = vec4(vec3(.10, .32, .60) * (pow(f, 2.5) * 1.6 + .03), 1.); }',
   });
 
   /* ---------- benda bergerak (bingkai, badge, plakat) ---------- */
@@ -176,7 +180,7 @@
         #if PAKAI_GBR
           vec4 g = texture(uGbr, vUv); alb *= g.rgb * g.rgb * (1. - uGbrPijar); pj += g.rgb * g.rgb * uGbrPijar;
         #endif
-        vec3 r = reflect(-v, n); float fre = pow(1. - max(dot(n, v), 0.), 5.);
+        vec3 r = reflect(-v, n); float fre = pow(max(1. - max(dot(n, v), 0.), 0.), 5.);
         vec3 e = textureLod(uLingkungan, r, uF0.w * 7.).rgb * uLingkunganKuat;
         vec3 h = normalize(ls + v); float sp = pow(max(dot(n, h), 0.), mix(180., 16., uF0.w)) * (1.1 - uF0.w);
         gl_FragColor = vec4((alb * cahaya + (e * 1.5 + sp * uSorot * uAtas) * mix(uF0.rgb, vec3(1.), fre * (1. - uF0.w))) * uTerang + pj * uTerang, 1.);
@@ -212,9 +216,9 @@
       ${DERAU}
       void main() {
         float f = abs(dot(normalize(vN), normalize(cameraPosition - vW)));
-        float tepi = pow(1. - f, 1.7);
+        float tepi = pow(max(1. - f, 0.), 1.7);
         float garis = .74 + .26 * sin(vW.y * 150. - uWaktu * 7.);
-        float sapu = smoothstep(.10, 0., abs(fract(vW.y * .55 - uWaktu * .23 + uBenih) - .5)) * .7;
+        float sapu = (1. - smoothstep(0., .10, abs(fract(vW.y * .55 - uWaktu * .23 + uBenih) - .5))) * .7;
         float k = floor(uWaktu * 16. + uBenih * 31.);
         float hilang = step(.955 - .05 * uRusak, acak2(vec2(floor(vW.y * 26.), k)));
         float kd = mix(1., .30 + .5 * acak1(k), step(.86, acak1(floor(uWaktu * 7. + uBenih * 13.))) * uRusak);
@@ -245,7 +249,7 @@
       uniform vec3 uWarna; uniform float uKuat, uPangkat, uWaktu; varying vec3 vW, vN; varying vec2 vUv;
       void main() { float f = abs(dot(normalize(vN), normalize(cameraPosition - vW)));
         float dekat = smoothstep(.2, 1.6, distance(cameraPosition, vW));
-        float a = pow(f, 2.2) * pow(vUv.y, uPangkat) * smoothstep(0., .12, vUv.y) * dekat;
+        float a = pow(min(f, 1.), 2.2) * pow(clamp(vUv.y, 0., 1.), uPangkat) * smoothstep(0., .12, vUv.y) * dekat;
         gl_FragColor = vec4(uWarna * a * uKuat * (.9 + .1 * sin(uWaktu * 1.3 + vW.x)), 1.); }`,
   });
 
@@ -260,7 +264,7 @@
         float i = floor(k.x), baris = floor(uUkur.y / sel.y) - 1., b = floor(k.y);
         float m = abs(mod(i + 48., 96.) - 47.5); /* nada rendah di tengah, berulang tiap 10 meter */
         float v = texture(uMusik, vec2((m + .5) / 48., .5)).r, isi = v * (baris - 1.);
-        float bentuk = smoothstep(.40 + lb.x, .40 - lb.x, f.x) * smoothstep(.36 + lb.y, .36 - lb.y, f.y); bentuk = mix(bentuk, .56, smoothstep(.45, 1.1, max(lb.x, lb.y)));
+        float bentuk = (1. - smoothstep(.40 - lb.x, .40 + lb.x, f.x)) * (1. - smoothstep(.36 - lb.y, .36 + lb.y, f.y)); bentuk = mix(bentuk, .56, smoothstep(.45, 1.1, max(lb.x, lb.y)));
         float nyala = step(b, isi) * step(1., b) * step(b, baris - 1.), puncak = nyala * step(isi - 1., b), t = clamp(b / baris, 0., 1.);
         vec3 c = mix(vec3(.02, .20, .95), vec3(.22, .80, 1.45), t) * nyala * (.95 + .5 * t) + vec3(.55, .75, .85) * puncak;
         c = c * bentuk * .85 * uKedip + vec3(.0022, .0050, .0115) * (.4 + bentuk);
@@ -308,7 +312,8 @@
     let utama = null, tingkat = [];
     const sub = buat({ uA: { value: null }, uP: { value: new T.Vector2() }, uAmbang: { value: 0 } }, /* glsl */`
       uniform sampler2D uA; uniform vec2 uP; uniform float uAmbang;
-      void main() { vec3 c = min((texture(uA, vUv + uP * vec2(-.5, -.5)).rgb + texture(uA, vUv + uP * vec2(.5, -.5)).rgb + texture(uA, vUv + uP * vec2(-.5, .5)).rgb + texture(uA, vUv + uP * vec2(.5, .5)).rgb) * .25, vec3(12.));
+      ${UTUH}
+      void main() { vec3 c = min((utuh(texture(uA, vUv + uP * vec2(-.5, -.5)).rgb) + utuh(texture(uA, vUv + uP * vec2(.5, -.5)).rgb) + utuh(texture(uA, vUv + uP * vec2(-.5, .5)).rgb) + utuh(texture(uA, vUv + uP * vec2(.5, .5)).rgb)) * .25, vec3(12.));
         if (uAmbang > 0.) { float m = max(c.r, max(c.g, c.b)); c *= smoothstep(uAmbang * .6, uAmbang * 1.7, m); }
         gl_FragColor = vec4(c, 1.); }`);
     const kabur = buat({ uA: { value: null }, uP: { value: new T.Vector2() } }, /* glsl */`
@@ -321,12 +326,13 @@
     }, /* glsl */`
       uniform sampler2D uA, uB0, uB1, uB2; uniform vec2 uUkur; uniform float uWaktu, uGelap, uPecah, uButir, uTerang, uTepi;
       ${DERAU}
+      ${UTUH}
       vec3 nada(vec3 x) { x = max(x, 0.); return clamp((x * (2.35 * x + .05)) / (x * (2.25 * x + .62) + .16), 0., 1.); }
       void main() {
         vec2 u = vUv, d = u - .5; float r2 = dot(d, d);
         /* warna sedikit merenggang di tepi saat berpindah dinding */
         vec2 ca = d * (r2 * .0030 + uPecah * .010 * (.3 + r2));
-        vec3 c = vec3(texture(uA, u + ca).r, texture(uA, u).g, texture(uA, u - ca).b);
+        vec3 c = utuh(vec3(texture(uA, u + ca).r, texture(uA, u).g, texture(uA, u - ca).b));
         vec3 b = texture(uB0, u).rgb * .34 + texture(uB1, u).rgb * .30 + texture(uB2, u).rgb * .30;
         c = c + b * .40;
         float pk = max(c.r, max(c.g, c.b)); c *= pk / (pk + .010);

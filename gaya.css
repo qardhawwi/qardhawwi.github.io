@@ -103,7 +103,13 @@ body.awal .bar, body.awal #kaki, body.awal main { visibility: hidden; }
 #masuk { background: var(--biru); border-color: var(--biru); color: #02102a; } #masuk:hover { background: #7ccaff; } #masuk:disabled { opacity: .35; cursor: progress; }
 .catatan { margin: 22px 0 0; color: #7f9fc6; font-size: 15px; }
 
+/* ---------- gambar 3D terputus ---------- */
+#jeda-3d { display: none; } .terputus #jeda-3d { position: fixed; inset: 0; z-index: 21; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; background: linear-gradient(#061226, #0b2450 62%, #071631); color: #cfe5ff; font-size: 19px; }
+.terputus #layar, .terputus #kontak3d, .terputus #kaki, .terputus #petunjuk { visibility: hidden; }
+
 /* ---------- versi teks ---------- */
+#maaf { margin: 0 0 40px; padding: 18px 20px; border: 1px solid #1b5aa8; background: #071631; color: #cfe5ff; } #maaf[hidden] { display: none; }
+#maaf button { display: inline-flex; align-items: center; min-height: 44px; margin: 10px 0 0; padding: 0 20px; background: var(--biru); border: 0; color: #02102a; font-weight: 700; } #maaf button:hover { background: #7ccaff; }
 .teks main { max-width: 860px; margin: 0 auto; padding: calc(var(--bar) + 48px) 24px 96px; }
 .teks section { padding: 0 0 56px; margin: 0 0 56px; border-bottom: 1px solid #10305f; }
 .teks section:last-child { border: 0; margin: 0; }

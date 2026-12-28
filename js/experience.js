@@ -24,7 +24,7 @@
   ];
 
   function lukisBadge(besar, kecil, gaya, k) {
-    const px = R.hemat ? 230 : 320, c = R.kanvas(LB * px, TB * px), g = c.getContext('2d'), G = GAYA[gaya], W = c.width, H = c.height;
+    const px = R.hemat ? 230 : R.hp ? 270 : 320, c = R.kanvas(LB * px, TB * px), g = c.getContext('2d'), G = GAYA[gaya], W = c.width, H = c.height;
     const gr = g.createLinearGradient(0, 0, W * .5, H); gr.addColorStop(0, G.b); gr.addColorStop(1, G.a); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.globalAlpha = .10; g.strokeStyle = G.garis; g.lineWidth = 2;
     if (k % 3 === 0) for (let i = -10; i < 30; i++) { g.beginPath(); g.moveTo(i * W / 16, H); g.lineTo(i * W / 16 + H * .6, 0); g.stroke(); }

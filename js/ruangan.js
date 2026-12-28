@@ -26,10 +26,10 @@
 
   R.muatRuangan = async (gl, adegan, maju) => {
     const nama = []; for (const a of 'APU') for (const g of 'ans') nama.push(a + g);
-    const [bin, detail, ...foto] = await Promise.all([R.berkas('ruang/ruang.json').then(maju), R.gambar('ruang/detail.webp').then(maju), ...nama.map((n) => R.gambar(`ruang/${n}.webp`).then(maju))]);
+    const [bin, detail, ...isi] = await Promise.all([R.berkas('ruang/ruang.json').then(maju), R.gambar('ruang/detail.webp').then(maju), ...nama.map((n) => R.berkas(`ruang/${n}.webp`).then(maju))]);
     U.uDetail.value = R.tekstur(detail, true); U.uDetail.value.anisotropy = R.aniso;
     const ukuran = R.hemat ? 1024 : 2048, peta = {};
-    'APU'.split('').forEach((a, i) => { peta[a] = gabungPeta(gl, foto.slice(i * 3, i * 3 + 3), ukuran); });
+    for (let i = 0; i < 3; i++) { peta['APU'[i]] = gabungPeta(gl, await Promise.all(isi.slice(i * 3, i * 3 + 3).map(R.uraiGambar)), ukuran); await R.jeda(); } /* bergiliran, supaya memori tidak menumpuk */
     const grup = R.ruangan = new T.Group(); R.bagian = {};
     for (const b of R.bongkar(bin)) {
       const bahan = b.nama === 'Z' ? R.bahanPijar(b.kelas) : b.nama === 'K' ? R.bahanKaca() : R.bahanPeta(b.kelas, peta[b.nama]);
@@ -59,7 +59,7 @@
   /* pemandangan di luar jendela, dicari menurut arah pandang supaya terasa jauh: stadion di satu sisi, pusat kota di sisi lain */
   const LUAS = 128 * Math.PI / 180, BAWAH = -.45, ATAS = .75;
   function lukisMalam() {
-    const W = R.hemat ? 2048 : 4096, H = W / 4, c = R.kanvas(W, H), g = c.getContext('2d'), X = (derajat) => W / 2 + derajat * W / 128, Y = (t) => H * (1 - (t - BAWAH) / (ATAS - BAWAH)), D = W / 128, A = R.acak;
+    const W = R.hemat || R.hp ? 2048 : 4096, H = W / 4, c = R.kanvas(W, H), g = c.getContext('2d'), X = (derajat) => W / 2 + derajat * W / 128, Y = (t) => H * (1 - (t - BAWAH) / (ATAS - BAWAH)), D = W / 128, A = R.acak;
     const gr = g.createLinearGradient(0, 0, 0, Y(0)); gr.addColorStop(0, '#04091a'); gr.addColorStop(.45, '#0a1a3e'); gr.addColorStop(.85, '#1a4585'); gr.addColorStop(1, '#3f78bd'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     const cahaya = (x, y, r, warna) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, warna); q.addColorStop(1, 'rgba(60,130,255,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
     /* deret gedung dari jauh ke dekat */

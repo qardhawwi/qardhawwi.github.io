@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#02050c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2302050c'/%3E%3Cpath d='M7 25V14l5-7h8l5 7v11M7 18h18' fill='none' stroke='%232aa8ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="huruf/chakra-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="gaya.css?v=d7e43fd3">
 </head>
 <body class="awal">
 <a class="lompat" href="#home">Skip to content</a>
@@ -42,6 +42,7 @@
 
 <canvas id="layar" aria-hidden="true"></canvas>
 
+<p id="jeda-3d" role="status">The 3D view stopped. Restarting it…</p>
 <div id="tanda" aria-hidden="true"></div>
 <div id="petunjuk" aria-hidden="true"></div>
 <div id="kontak3d" hidden></div>
@@ -101,6 +102,7 @@
 </div>
 
 <main>
+  <p id="maaf" role="status" hidden>The 3D room could not run in this browser right now, so here is the text version. <button type="button" id="ulang">Try the 3D room again</button></p>
   <section id="home">
     <h1>Qardhawi Asri</h1>
     <p class="panggilan">Call me Alwi.</p>
@@ -231,18 +233,18 @@
 </main>
 
 <noscript><style>#pintu,#layar,#kaki,.alat{display:none!important}html body{position:static!important;overflow:auto!important}html body main{position:static!important;width:auto!important;max-width:860px;height:auto!important;margin:0 auto;padding:90px 24px;overflow:visible!important;clip-path:none!important;visibility:visible!important}</style></noscript>
-<script src="js/three.min.js" defer></script>
-<script src="js/alat.js" defer></script>
-<script src="js/cahaya.js" defer></script>
-<script src="js/ruangan.js" defer></script>
-<script src="js/kamera.js" defer></script>
-<script src="js/suara.js" defer></script>
-<script src="js/musik.js" defer></script>
-<script src="js/home.js" defer></script>
-<script src="js/skills.js" defer></script>
-<script src="js/pajangan.js" defer></script>
-<script src="js/experience.js" defer></script>
-<script src="js/lantai.js" defer></script>
-<script src="js/utama.js" defer></script>
+<script src="js/three.min.js?v=98b8140a" defer></script>
+<script src="js/alat.js?v=3680fe80" defer></script>
+<script src="js/cahaya.js?v=4650a31f" defer></script>
+<script src="js/ruangan.js?v=e3628529" defer></script>
+<script src="js/kamera.js?v=50c6acd5" defer></script>
+<script src="js/suara.js?v=543b38fa" defer></script>
+<script src="js/musik.js?v=9ec910a6" defer></script>
+<script src="js/home.js?v=b0d94130" defer></script>
+<script src="js/skills.js?v=21e2fadd" defer></script>
+<script src="js/pajangan.js?v=1f5b89de" defer></script>
+<script src="js/experience.js?v=4fd02cd3" defer></script>
+<script src="js/lantai.js?v=31523ba1" defer></script>
+<script src="js/utama.js?v=4e083eef" defer></script>
 </body>
 </html>

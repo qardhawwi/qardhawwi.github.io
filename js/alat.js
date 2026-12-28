@@ -26,6 +26,8 @@
   R.goyang = (t, n) => Math.sin(t * 0.61 + n * 1.7) * 0.5 + Math.sin(t * 1.07 + n * 4.1) * 0.3 + Math.sin(t * 1.93 + n * 2.3) * 0.2;
   R.acak = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+  R.jeda = () => new Promise((ok) => setTimeout(ok));
+
   /* ---------- pemuatan ---------- */
   /* Saat dibuka langsung dari folder (file://), browser melarang fetch, jadi isi berkas diambil dari luring.js. */
   let paket = null;
@@ -47,19 +49,23 @@
     if (alamat.endsWith('.json')) return urai((await j.json()).isi);
     return j.arrayBuffer();
   };
-  R.gambar = async (alamat) => {
-    const blob = new Blob([await R.berkas(alamat)], { type: 'image/webp' });
+  R.gambar = async (alamat) => R.uraiGambar(await R.berkas(alamat));
+  R.uraiGambar = async (isi) => {
+    const blob = new Blob([isi], { type: 'image/webp' });
     if (window.createImageBitmap) {
       try { return await createImageBitmap(blob); } catch (e) { /* dicoba lagi dengan elemen gambar */ }
     }
     const im = new Image(); im.src = URL.createObjectURL(blob); await im.decode(); return im;
   };
+  /* Kanvas disimpan di memori biasa, bukan di kartu grafis, dan dikosongkan begitu gambarnya sudah dikirim ke kartu grafis.
+     Tanpa ini tiap gambar tersimpan tiga kali, dan perangkat yang memorinya terbatas mematikan seluruh ruangan 3D. */
+  R.kanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); c.getContext('2d', { willReadFrequently: true }); return c; };
+  const sekaliKirim = (t, c) => { t.onUpdate = () => { t.onUpdate = null; c.width = c.height = 1; }; return t; };
   /* Gambar ke tekstur. Kanvas dipakai agar arah gambar sama di semua browser. */
   R.tekstur = (im, ulang, lebar) => {
-    let sumber = im;
     const w = lebar || im.width, h = Math.round(im.height * w / im.width);
-    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); sumber = c;
-    const t = new T.CanvasTexture(sumber); t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter;
+    const c = R.kanvas(w, h); c.getContext('2d').drawImage(im, 0, 0, w, h); if (im.close) im.close();
+    const t = sekaliKirim(new T.CanvasTexture(c), c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter;
     if (ulang) t.wrapS = t.wrapT = T.RepeatWrapping;
     return t;
   };
@@ -98,7 +104,6 @@
   };
 
   /* ---------- teks di kanvas ---------- */
-  R.kanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
   R.pecah = (c, teks, lebar) => {
     const baris = []; let b = '';
     for (const k of teks.split(/\s+/)) {
@@ -108,7 +113,7 @@
     if (b) baris.push(b);
     return baris;
   };
-  R.teksturKanvas = (c) => { const t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = R.aniso || 1; return t; };
+  R.teksturKanvas = (c) => { const t = sekaliKirim(new T.CanvasTexture(c), c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = R.aniso || 1; return t; };
   /* label neon kecil sebagai bidang yang memancarkan cahaya */
   R.label = (teks, tinggi, opsi = {}) => {
     const px = 72, c = R.kanvas(8, 8), g = c.getContext('2d'), huruf = `${opsi.tebal || 500} ${px}px "Chakra Petch", sans-serif`;

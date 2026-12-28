@@ -9,10 +9,10 @@
   const JEDA = 3.4; /* detik antara dua foto yang bergeser sendiri */
 
   R.buatHome = async (adegan, maju) => {
-    const gambar = {}, alt = {}, FOKUS = {}, URUT = [], lebar = R.hemat || Math.min(screen.width, screen.height) < 600 ? 480 : 640;
+    const gambar = {}, alt = {}, FOKUS = {}, URUT = [], lebar = R.hemat || R.hp ? 480 : 640;
     /* titik wajah di tiap foto (data-wajah) menjaga potongannya selalu pas */
     document.querySelectorAll('#home [data-foto]').forEach((i) => { const n = i.dataset.foto; URUT.push(n); alt[n] = i.alt; FOKUS[n] = i.dataset.wajah.split(',').map(Number); });
-    const muat = (n) => R.gambar(`foto/${n}.webp`).then((g) => { const t = R.tekstur(g, false, lebar); t.anisotropy = Math.min(4, R.aniso); gambar[n] = t; });
+    const muat = (n) => R.gambar(`foto/${n}.webp`).then((g) => { const t = R.tekstur(g, false, lebar); t.anisotropy = Math.min(4, R.aniso); R.kirim(t); gambar[n] = t; });
     const antre = URUT.slice(BINGKAI.length, BINGKAI.length + 2); /* foto yang belum terpajang; sisanya menyusul setelah ruangan siap */
     await Promise.all(URUT.slice(0, BINGKAI.length + 2).map((n) => muat(n).then(maju)));
 
@@ -38,7 +38,7 @@
     const papan = new T.Mesh(new T.BoxGeometry(PW + .06, PH + .06, .06), R.bahanBenda({ warna: [.006, .010, .020], kilap: [.012, .014, .020, .22], atas: .12 })); panel.add(papan);
     const isi = new T.Mesh(new T.PlaneGeometry(PW, PH), R.bahanTeks(R.teksturKanvas(c), [.92, 1.0, 1.1], 1.0)); isi.position.z = .036; isi.renderOrder = 3; panel.add(isi);
     const garis = new T.MeshBasicMaterial({ color: new T.Color(.25, 1.5, 4.2) });
-    for (const [w, h, a, b] of [[PW + .1, .014, 0, PH / 2 + .045], [PW + .1, .014, 0, -PH / 2 - .045], [.014, PH + .1, PW / 2 + .045, 0], [.014, PH + .1, -PW / 2 - .045, 0]]) { const m = new T.Mesh(new T.BoxGeometry(w, h, .014), garis); m.position.set(a, b, .03); panel.add(m); }
+    for (const [w, h, a, b] of [[PW + .11, .020, 0, PH / 2 + .045], [PW + .11, .020, 0, -PH / 2 - .045], [.020, PH + .11, PW / 2 + .045, 0], [.020, PH + .11, -PW / 2 - .045, 0]]) { const m = new T.Mesh(new T.BoxGeometry(w, h, .014), garis); m.position.set(a, b, .03); panel.add(m); }
     R.tambahSasaran({ ke: 'home', nama: 'About me', grup: panel, kotak: [PW, PH, .3], fokus: { fov: 34, isi: .97, pose: () => ({ titik: panel.position, arah: new T.Vector3(0, 0, 1), lebar: PW + .1, tinggi: PH + .1 }) } });
 
     /* ---------- bingkai foto ---------- */
@@ -48,7 +48,7 @@
     const semua = BINGKAI.map(([s, yy, w, h], i) => {
       const poros = new T.Group(); poros.position.copy(D.titik(s, yy, .075)); adegan.add(poros);
       const t = .045, fw = w - t * 2, fh = h - t * 2;
-      poros.add(new T.Mesh(cincin(w, h, t, .07), besi)); const cahaya = new T.Mesh(cincin(w + .024, h + .024, .012, .012), pinggir); cahaya.position.z = .004; poros.add(cahaya);
+      poros.add(new T.Mesh(cincin(w, h, t, .07), besi)); const cahaya = new T.Mesh(cincin(w + .036, h + .036, .018, .012), pinggir); cahaya.position.z = .004; poros.add(cahaya);
       const bahan = new T.ShaderMaterial({
         uniforms: { ...U, uA: { value: null }, uB: { value: null }, uKA: { value: new T.Vector4() }, uKB: { value: new T.Vector4() }, uGeser: { value: 0 }, uPenuh: { value: 0 } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',

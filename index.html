@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qardhawi Asri | Portfolio</title>
+<meta name="description" content="A 3D room with a wall for every chapter of Qardhawi Asri’s work: skills, certification, experience, and awards.">
+<meta property="og:title" content="Qardhawi Asri | Portfolio">
+<meta property="og:description" content="A 3D room with a wall for every chapter of Qardhawi Asri’s work.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qardhawwi.github.io/">
+<meta property="og:image" content="https://qardhawwi.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://qardhawwi.github.io/">
+<meta name="theme-color" content="#02050c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2302050c'/%3E%3Cpath d='M7 25V14l5-7h8l5 7v11M7 18h18' fill='none' stroke='%232aa8ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="huruf/chakra-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="awal">
+<a class="lompat" href="#home">Skip to content</a>
+
+<header class="bar">
+  <a class="merek" href="#home" data-ke="home">Qardhawi Asri</a>
+  <nav aria-label="Rooms">
+    <a href="#home" data-ke="home">Home</a>
+    <a href="#skills" data-ke="skills">Skills</a>
+    <a href="#certification" data-ke="certification">Certification</a>
+    <a href="#experience" data-ke="experience">Experience</a>
+    <a href="#awards" data-ke="awards">Awards</a>
+    <a href="#contact" data-ke="contact">Contact</a>
+    <i class="garis" aria-hidden="true"></i>
+  </nav>
+  <div class="alat">
+    <button type="button" id="t-musik" aria-expanded="false" aria-controls="musik" aria-label="Music" title="Music" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2.500v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg><span id="m-kini" aria-hidden="true"></span></button>
+    <button type="button" id="suara" aria-pressed="false" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+    <button type="button" id="teks" aria-pressed="false" aria-label="Text version" title="Text version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 10.500h14M5 15h9M5 19.500h6"/></svg></button>
+  </div>
+</header>
+
+<canvas id="layar" aria-hidden="true"></canvas>
+
+<div id="tanda" aria-hidden="true"></div>
+<div id="petunjuk" aria-hidden="true"></div>
+<div id="kontak3d" hidden></div>
+
+<div id="kaki">
+  <button type="button" id="mundur" class="arah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 5-7 7 7 7"/></svg><span></span></button>
+  <button type="button" id="maju" class="arah"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 5 7 7-7 7"/></svg></button>
+</div>
+
+<aside id="panel" role="dialog" aria-modal="false" aria-labelledby="panel-judul" hidden>
+  <div class="isi" tabindex="-1"></div>
+</aside>
+<div id="kendali" hidden>
+  <button type="button" id="k-mundur" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 5-7 7 7 7"/></svg></button>
+  <button type="button" id="k-tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M4 12l5-5M4 12l5 5"/></svg><span>Back</span></button>
+  <button type="button" id="k-maju" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 5 7 7-7 7"/></svg></button>
+</div>
+<div id="kabar" class="sr" aria-live="polite"></div>
+
+<aside id="musik" role="dialog" aria-modal="false" aria-label="Music" hidden>
+  <div class="kepala"><h2>Music</h2><button type="button" id="m-tutup" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="putaran">
+    <div><b id="m-judul"></b><span id="m-gaya"></span></div>
+    <button type="button" id="m-mundur" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.500v13M18 6l-8 6 8 6z"/></svg></button>
+    <button type="button" id="m-putar" aria-label="Play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="main" d="M8 5.500v13l10.500-6.500z"/><path class="henti" d="M8.500 5.500v13M15.500 5.500v13"/></svg></button>
+    <button type="button" id="m-maju" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5.500v13M6 6l8 6-8 6z"/></svg></button>
+  </div>
+  <div class="jalur" aria-hidden="true"><i id="m-garis"></i></div><p class="waktu" id="m-waktu" aria-hidden="true"></p>
+  <div id="video" hidden></div>
+  <h3>PES 2015 soundtrack</h3>
+  <ol class="pes">
+    <li><a href="https://www.youtube.com/watch?v=Y66j_BUCBMY" target="_blank" rel="noopener" data-video="Y66j_BUCBMY"><b>Best Day of My Life</b> <span>American Authors</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=IcrbM1l_BoI" target="_blank" rel="noopener" data-video="IcrbM1l_BoI"><b>Wake Me Up</b> <span>Avicii</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=F90Cw4l-8NY" target="_blank" rel="noopener" data-video="F90Cw4l-8NY"><b>Pompeii</b> <span>Bastille</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=JwlgC-jSPTk" target="_blank" rel="noopener" data-video="JwlgC-jSPTk"><b>Luna</b> <span>Bombay Bicycle Club</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=AtKZKl7Bgu0" target="_blank" rel="noopener" data-video="AtKZKl7Bgu0"><b>I Need Your Love</b> <span>Calvin Harris ft. Ellie Goulding</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=1F6gAN6MOII" target="_blank" rel="noopener" data-video="1F6gAN6MOII"><b>Miracle Mile</b> <span>Cold War Kids</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=mWRsgZuwf_8" target="_blank" rel="noopener" data-video="mWRsgZuwf_8"><b>Demons</b> <span>Imagine Dragons</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=ziPbJuz_mpE" target="_blank" rel="noopener" data-video="ziPbJuz_mpE"><b>All for Nothing</b> <span>Linkin Park ft. Page Hamilton</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=A6qNM0FLSMk" target="_blank" rel="noopener" data-video="A6qNM0FLSMk"><b>Shake the Cage</b> <span>Morning Parade</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=M8XmoroZ3zo" target="_blank" rel="noopener" data-video="M8XmoroZ3zo"><b>Is This How You Feel?</b> <span>The Preatures</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=I9QGpHScGug" target="_blank" rel="noopener" data-video="I9QGpHScGug"><b>Afterglow</b> <span>Wilkinson</span></a></li>
+  </ol>
+</aside>
+
+<div id="pintu">
+  <div class="pintu-isi">
+    <p class="nama">Qardhawi Asri</p>
+    <p class="peran">Chemistry student, Institut Teknologi Bandung</p>
+    <div class="muat" role="progressbar" aria-label="Loading the room" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <div class="tombol">
+      <button type="button" id="masuk" disabled>Enter the room</button>
+      <button type="button" id="masuk-teks">Read as text</button>
+    </div>
+    <p class="catatan">Turn your sound on</p>
+  </div>
+</div>
+
+<main>
+  <section id="home">
+    <h1>Qardhawi Asri</h1>
+    <p class="panggilan">Call me Alwi.</p>
+    <p class="ringkas">Chemistry student at Institut Teknologi Bandung (ITB) with strong analytical and critical thinking skills, and experience in leadership and public speaking. Interested in chemistry, investment, business, and self-development, with a long-term vision of creating meaningful impact through science, education, and ethical leadership.</p>
+    <h2>Traits</h2>
+    <ul class="sifat"><li>Analytical</li><li>Critical thinker</li><li>Lifelong learner</li><li>Multidisciplinary</li><li>Long-term vision</li><li>Ethical leadership</li></ul>
+    <h2>Education</h2>
+    <dl class="umum">
+      <div><dt>Institut Teknologi Bandung</dt><dd>B.Sc. Pure Chemistry, 2025 – 2029</dd></div>
+      <div><dt>SMA Islam Athirah Bukit Baruga</dt><dd>2022 – 2025</dd></div>
+      <div><dt>SMP Plus Al-Ashri Makassar</dt><dd>2019 – 2022</dd></div>
+    </dl>
+    <h2>Photos</h2>
+    <ul class="foto">
+      <li><img src="foto/resmi.webp" alt="Portrait in a black ITB jacket" width="768" height="1024" loading="lazy" decoding="async" data-foto="resmi" data-wajah="0.52,0.42"></li>
+      <li><img src="foto/hagia.webp" alt="With sunglasses in front of Hagia Sophia, Istanbul" width="768" height="1024" loading="lazy" decoding="async" data-foto="hagia" data-wajah="0.35,0.38"></li>
+      <li><img src="foto/salju.webp" alt="Walking on snow in a white cap" width="768" height="1024" loading="lazy" decoding="async" data-foto="salju" data-wajah="0.52,0.36"></li>
+      <li><img src="foto/senyum1.webp" alt="Smiling at the camera" width="768" height="1024" loading="lazy" decoding="async" data-foto="senyum1" data-wajah="0.5,0.46"></li>
+      <li><img src="foto/bangku.webp" alt="Smiling on a waterfront bench, 2024" width="768" height="1024" loading="lazy" decoding="async" data-foto="bangku" data-wajah="0.48,0.42"></li>
+      <li><img src="foto/jaket.webp" alt="In a pink ITB jacket, outdoors" width="768" height="1024" loading="lazy" decoding="async" data-foto="jaket" data-wajah="0.5,0.36"></li>
+      <li><img src="foto/makkah.webp" alt="Wearing ihram" width="768" height="1024" loading="lazy" decoding="async" data-foto="makkah" data-wajah="0.5,0.36"></li>
+      <li><img src="foto/denim1.webp" alt="In a denim shirt" width="768" height="1024" loading="lazy" decoding="async" data-foto="denim1" data-wajah="0.5,0.44"></li>
+      <li><img src="foto/malam.webp" alt="At night, 2024" width="768" height="1024" loading="lazy" decoding="async" data-foto="malam" data-wajah="0.5,0.46"></li>
+      <li><img src="foto/fajar.webp" alt="Pointing at the camera at sunrise" width="768" height="1024" loading="lazy" decoding="async" data-foto="fajar" data-wajah="0.5,0.38"></li>
+      <li><img src="foto/seragam.webp" alt="School portrait" width="768" height="1024" loading="lazy" decoding="async" data-foto="seragam" data-wajah="0.5,0.42"></li>
+      <li><img src="foto/gerbang.webp" alt="With sunglasses on a sunny street" width="768" height="1024" loading="lazy" decoding="async" data-foto="gerbang" data-wajah="0.38,0.38"></li>
+      <li><img src="foto/magang.webp" alt="Holding a yellow drink" width="768" height="1024" loading="lazy" decoding="async" data-foto="magang" data-wajah="0.52,0.44"></li>
+      <li><img src="foto/senyum2.webp" alt="Smiling in a striped shirt" width="768" height="1024" loading="lazy" decoding="async" data-foto="senyum2" data-wajah="0.5,0.4"></li>
+      <li><img src="foto/pasar.webp" alt="Inside a bazaar" width="768" height="1024" loading="lazy" decoding="async" data-foto="pasar" data-wajah="0.48,0.38"></li>
+      <li><img src="foto/dekat2.webp" alt="Close-up, smiling" width="768" height="1024" loading="lazy" decoding="async" data-foto="dekat2" data-wajah="0.5,0.48"></li>
+      <li><img src="foto/semangat.webp" alt="Speaking with energy" width="768" height="1024" loading="lazy" decoding="async" data-foto="semangat" data-wajah="0.5,0.46"></li>
+      <li><img src="foto/dekat6.webp" alt="Close-up in a white cap" width="768" height="1024" loading="lazy" decoding="async" data-foto="dekat6" data-wajah="0.5,0.46"></li>
+      <li><img src="foto/denim2.webp" alt="Close-up in a denim shirt" width="768" height="1024" loading="lazy" decoding="async" data-foto="denim2" data-wajah="0.5,0.48"></li>
+      <li><img src="foto/putrajaya.webp" alt="Looking back in Putrajaya" width="768" height="1024" loading="lazy" decoding="async" data-foto="putrajaya" data-wajah="0.52,0.38"></li>
+      <li><img src="foto/dekat4.webp" alt="Close-up with sunglasses" width="768" height="1024" loading="lazy" decoding="async" data-foto="dekat4" data-wajah="0.4,0.46"></li>
+      <li><img src="foto/senyum3.webp" alt="Close-up, smiling and talking" width="768" height="1024" loading="lazy" decoding="async" data-foto="senyum3" data-wajah="0.5,0.48"></li>
+      <li><img src="foto/dekat3.webp" alt="Close-up in ihram" width="768" height="1024" loading="lazy" decoding="async" data-foto="dekat3" data-wajah="0.5,0.46"></li>
+      <li><img src="foto/dekat5.webp" alt="Close-up with glasses" width="768" height="1024" loading="lazy" decoding="async" data-foto="dekat5" data-wajah="0.5,0.46"></li>
+      <li><img src="foto/tenang.webp" alt="Neutral portrait in a striped shirt" width="768" height="1024" loading="lazy" decoding="async" data-foto="tenang" data-wajah="0.5,0.45"></li>
+      <li><img src="foto/dekat7.webp" alt="Close-up school portrait" width="768" height="1024" loading="lazy" decoding="async" data-foto="dekat7" data-wajah="0.5,0.48"></li>
+      <li><img src="foto/ceria.webp" alt="Laughing while talking" width="768" height="1024" loading="lazy" decoding="async" data-foto="ceria" data-wajah="0.5,0.48"></li>
+      <li><img src="foto/dekat1.webp" alt="Close-up at night" width="768" height="1024" loading="lazy" decoding="async" data-foto="dekat1" data-wajah="0.5,0.5"></li>
+      <li><img src="foto/denim3.webp" alt="Talking in a denim shirt" width="768" height="1024" loading="lazy" decoding="async" data-foto="denim3" data-wajah="0.5,0.5"></li>
+      <li><img src="foto/senyum4.webp" alt="Warm smile in a striped shirt" width="768" height="1024" loading="lazy" decoding="async" data-foto="senyum4" data-wajah="0.5,0.38"></li>
+      <li><img src="foto/bicara.webp" alt="Talking to the camera" width="768" height="1024" loading="lazy" decoding="async" data-foto="bicara" data-wajah="0.5,0.46"></li>
+    </ul>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <div class="daftar">
+      <article class="butir" id="skill-0"><h3><button type="button" class="buka" data-ke="skills" data-no="0">Canva</button></h3><p class="sub">Presentation, Social Media &amp; Visual Design</p><p>A visual design tool for slides, posts, and posters. I use it to turn an idea or a report into something people can read at a glance.</p><ul><li>Presentation decks</li><li>Social media content</li><li>General visual design</li></ul></article>
+      <article class="butir" id="skill-1"><h3><button type="button" class="buka" data-ke="skills" data-no="1">Editing</button></h3><p class="sub">Adobe After Effects, Alight Motion, CapCut, InShot &amp; KineMaster</p><p>Video editing for short-form content. I learned it in the Exxe “Editor Berkelas” community, starting with beat-synced edits, and now use it for my own TikTok product videos.</p><ul><li>Adobe After Effects and Alight Motion for motion work</li><li>CapCut, InShot, and KineMaster for fast mobile editing</li></ul></article>
+      <article class="butir" id="skill-2"><h3><button type="button" class="buka" data-ke="skills" data-no="2">Spreadsheets</button></h3><p class="sub">Data Management &amp; Basic Formulas</p><p>Keeping data tidy and letting formulas do the counting. I used spreadsheets to record cash inflow and outflow for my family’s poultry farm.</p><ul><li>Data entry and management</li><li>Basic formulas</li><li>Cash flow records</li></ul></article>
+      <article class="butir" id="skill-3"><h3><button type="button" class="buka" data-ke="skills" data-no="3">Microsoft Word</button></h3><p class="sub">Documentation &amp; Report Writing</p><p>Writing clear documents with a consistent structure.</p><ul><li>Documentation</li><li>Report writing</li></ul></article>
+      <article class="butir" id="skill-4"><h3><button type="button" class="buka" data-ke="skills" data-no="4">Bahasa Indonesia</button></h3><p class="sub">Native</p><p>My first language.</p><ul><li>Native speaker</li></ul></article>
+      <article class="butir" id="skill-5"><h3><button type="button" class="buka" data-ke="skills" data-no="5">English</button></h3><p class="sub">High Intermediate TOEFL</p><p>Certified High Intermediate on Briton’s TOEFL Institutional. I have also taught English as a volunteer at schools in remote areas of South Sulawesi.</p><ul><li>Briton’s TOEFL Institutional: High Intermediate</li><li>Volunteer English teacher, 2022 – 2025</li></ul></article>
+      <article class="butir" id="skill-6"><h3><button type="button" class="buka" data-ke="skills" data-no="6">Japanese</button></h3><p class="sub">Basic</p><p>Basic Japanese, enough to introduce the language to students. It was one of the subjects I taught as a volunteer teacher.</p><ul><li>Basic level</li><li>Taught to students in remote areas of South Sulawesi</li></ul></article>
+      <article class="butir" id="skill-7"><h3><button type="button" class="buka" data-ke="skills" data-no="7">Basic Coding</button></h3><p class="sub">HTML, JavaScript &amp; Python</p><p>Building small, working things with code. I scripted a multiplayer racing game on Roblox in Luau, and a website prototype with HTML, Python, and JavaScript.</p><ul><li>HTML, JavaScript, and Python</li><li>Luau, used in Fantastic GP on Roblox</li></ul></article>
+      <article class="butir" id="skill-8"><h3><button type="button" class="buka" data-ke="skills" data-no="8">Stocks Trading</button></h3><p class="sub">Fundamental, Technical, Data Transaction &amp; Broker Summary Analysis</p><p>Reading a stock from several angles before making a decision. I studied it at the Lo Kheng Hong workshop and in the Fortis Circle trading class.</p><ul><li>Fundamental analysis</li><li>Technical analysis</li><li>Data transaction analysis</li><li>Broker summary analysis</li></ul></article>
+      <article class="butir" id="skill-9"><h3><button type="button" class="buka" data-ke="skills" data-no="9">Marketing</button></h3><p class="sub">TikTok Affiliate &amp; Social Media Ads</p><p>Promoting products with short videos and paid ads. I practice it through kicks.shops, my own TikTok Shop affiliate business.</p><ul><li>TikTok affiliate content</li><li>Social media advertisements</li></ul></article>
+      <article class="butir" id="skill-10"><h3><button type="button" class="buka" data-ke="skills" data-no="10">Sales</button></h3><p class="sub">Basic Funnel</p><p>Guiding people step by step, from first seeing a product to buying it.</p><ul><li>Basic sales funnel</li></ul></article>
+    </div>
+  </section>
+
+  <section id="certification">
+    <h2>Certification</h2>
+    <div class="daftar">
+      <article class="butir" id="cert-0"><h3><button type="button" class="buka" data-ke="certification" data-no="0">Gojukai Indonesia</button></h3><p class="sub">Brown Belt (Kyu 3)</p><h4>The institution</h4><p>Gojukai is an international karate organization, formed in 1965, that teaches the Goju-ryu style of the Yamaguchi line. Goju means “hard and soft”.</p><h4>The certificate</h4><p>I hold the Brown Belt, Kyu 3.</p></article>
+      <article class="butir" id="cert-1"><h3><button type="button" class="buka" data-ke="certification" data-no="1">UMMI Foundation</button></h3><p class="sub">“Tashih” Quran Certification</p><h4>The institution</h4><p>The Indonesian foundation behind the UMMI method, a structured way of teaching people to read the Quran. It also trains and certifies the teachers who use the method.</p><h4>The certificate</h4><p>I passed “Tashih”, the certification of Quran reading, and I am able to teach with the UMMI method.</p></article>
+      <article class="butir" id="cert-2"><h3><button type="button" class="buka" data-ke="certification" data-no="2">Purna Paskibraka Indonesia</button></h3><p class="sub">Basic School Flag-raising Team Training</p><h4>The institution</h4><p>The official organization for alumni of Paskibraka, Indonesia’s national flag-raising troop. It was established on 21 December 1989.</p><h4>The certificate</h4><p>I completed the basic training for school flag-raising teams.</p></article>
+      <article class="butir" id="cert-3"><h3><button type="button" class="buka" data-ke="certification" data-no="3">Briton</button></h3><p class="sub">TOEFL Institutional: High Intermediate</p><h4>The institution</h4><p>An English language school that began in Makassar in March 1996.</p><h4>The certificate</h4><p>I took Briton’s TOEFL Institutional and reached the High Intermediate level.</p></article>
+      <article class="butir" id="cert-4"><h3><button type="button" class="buka" data-ke="certification" data-no="4">Sekolah Islam Athirah</button></h3><p class="sub">Leader of Rohis Syafaat 2023/2024</p><h4>The institution</h4><p>Athirah Islamic School is run by the Hadji Kalla Foundation and covers kindergarten to high school. I studied at its Bukit Baruga high school from 2022 to 2025.</p><h4>The certificate</h4><p>A certificate from the headmaster for leading Rohis Syafaat, the school’s Islamic student organization, in 2023/2024.</p></article>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+    <div class="daftar">
+      <article class="butir" id="exp-0"><h3><button type="button" class="buka" data-ke="experience" data-no="0"><span>Game Developer</span> – <span>‘Fantastic GP’ on Roblox</span></button></h3><p class="sub">Online | December 2026</p><ul><li>Created a multiplayer superbike racing game with 9 circuits inspired by real-world tracks.</li><li>Scripted the gameplay in Luau, including AI riders, power-ups, and random weather effects.</li><li>Built private multiplayer rooms, a tutorial, and English and Indonesian language options.</li></ul></article>
+      <article class="butir" id="exp-1"><h3><button type="button" class="buka" data-ke="experience" data-no="1"><span>Member &amp; Intern</span> – <span>Majelis Perwakilan Anggota (MPA) HMK AMISCA ITB</span></button></h3><p class="sub">Bandung, West Java | 2026 – Present</p><ul><li>Member of HMK AMISCA ITB (Chemistry Student Association), currently interning at its Member Representative Assembly (MPA).</li></ul></article>
+      <article class="butir" id="exp-2"><h3><button type="button" class="buka" data-ke="experience" data-no="2"><span>SSE Staff</span> – <span>OKTAN ITB 2026 (HMK AMISCA ITB)</span></button></h3><p class="sub">Bandung, West Java | 2026 – Present</p><ul><li>Organizing a National Teachers’ Day (Hari Guru) webinar.</li><li>Coordinating industrial visits (excursions) to companies including Indomie, Yakult, and Aqua.</li><li>Co-organizing talk sessions featuring distinguished external speakers.</li></ul></article>
+      <article class="butir" id="exp-3"><h3><button type="button" class="buka" data-ke="experience" data-no="3"><span>Program Staff</span> – <span>Alikuot-N, Community Service of HMK AMISCA ITB</span></button></h3><p class="sub">Rancaekek, Bandung Regency, West Java | 2026</p><ul><li>Worked directly with the Rancaekek community to address local water problems by building a rainwater absorption system that processes rainwater into usable water.</li><li>Made eco-bricks and taught local residents how to produce them.</li><li>Taught elementary school students about waste management and ice cream making as a real-life application of chemistry.</li></ul></article>
+      <article class="butir" id="exp-4"><h3><button type="button" class="buka" data-ke="experience" data-no="4"><span>Event Staff</span> – <span>Chemistry Batch 2026 Action (Aksi Angkatan Kimia ITB 2026)</span></button></h3><p class="sub">Bandung, West Java | 2026</p><ul><li>Designed “Magia et Chemicae”, a batch event open to all ITB students.</li><li>Set up 4 booths, each explaining chemical products that are applied in everyday life.</li></ul></article>
+      <article class="butir" id="exp-5"><h3><button type="button" class="buka" data-ke="experience" data-no="5"><span>Wisnight Staff</span> – <span>Wisuda Oktober HMK AMISCA ITB 2026</span></button></h3><p class="sub">Bandung, West Java | October 2026</p><ul><li>Helped design the program of Wisnight, the farewell night for HMK AMISCA ITB members graduating in October, held on 30 October 2026.</li><li>Served as Master of Ceremony (MC) of the Wisnight event.</li><li>Took on multiple responsibilities to ensure the event ran smoothly.</li></ul></article>
+      <article class="butir" id="exp-6"><h3><button type="button" class="buka" data-ke="experience" data-no="6"><span>Member of Community Affairs Division</span> – <span>GAMAIS ITB 2026</span></button></h3><p class="sub">Bandung, West Java | 2026 – Present</p><ul><li>Carried out community service in Batu Loceng Village, Lembang, including composting programs with local residents.</li><li>Delivered health education to the community together with the Indonesian Red Cross (PMI).</li><li>Chaired the organizing committee of “Kelas Kemasyarakatan” (November 2026), inviting DPC Gerkatin Kota Bandung to teach sign language to ITB students.</li></ul></article>
+      <article class="butir" id="exp-7"><h3><button type="button" class="buka" data-ke="experience" data-no="7"><span>Founder</span> – <span>‘kicks.shops’ Affiliate on TikTok</span></button></h3><p class="sub">Bandung, West Java | 2026 – Present</p><ul><li>Independently run a TikTok Shop affiliate business, earning commission from sales of other sellers’ products.</li><li>Purchase and record products, then edit promotional videos using CapCut and TikTok’s built-in editor.</li><li>Create and run advertisements to promote products on TikTok.</li></ul></article>
+      <article class="butir" id="exp-8"><h3><button type="button" class="buka" data-ke="experience" data-no="8"><span>Member of Fundraising Division</span> – <span>OSKM ITB 2026</span></button></h3><p class="sub">Bandung, West Java | 2026</p><ul><li>Communicated directly with companies to establish sponsorship partnerships for OSKM ITB 2026, ITB’s university-wide new student orientation.</li><li>Collaborated with fellow staff to secure funding for the success of the event.</li></ul></article>
+      <article class="butir" id="exp-9"><h3><button type="button" class="buka" data-ke="experience" data-no="9"><span>Member of Events Division</span> – <span>SCIENTIA FMIPA ITB 2026</span></button></h3><p class="sub">Bandung, West Java | 2026</p><ul><li>Served as event staff for the FMIPA ITB 2026 new student welcoming, preparing new students to begin their studies at ITB.</li><li>Prepared the event rundown and took field notes during the event.</li><li>Executed the event on the field together with other staff members.</li></ul></article>
+      <article class="butir" id="exp-10"><h3><button type="button" class="buka" data-ke="experience" data-no="10"><span>Member</span> – <span>‘Fortis Circle’ Trading Class 2026</span></button></h3><p class="sub">Online | 2026</p><ul><li>Mentored by David Noah, one of Indonesia’s well-known stock market influencers.</li><li>Studied technical analysis, fundamental analysis, macroeconomic analysis, broker summary analysis, and data transaction analysis.</li></ul></article>
+      <article class="butir" id="exp-11"><h3><button type="button" class="buka" data-ke="experience" data-no="11"><span>Advertising Model</span> – <span>Ganesha Operation (GO) Makassar</span></button></h3><p class="sub">Makassar, South Sulawesi | 2025 – Present</p><ul><li>Selected as a featured alumnus after being admitted to Chemistry ITB through the SNBT pathway.</li><li>Took part in a photo shoot to promote the GO Expert application.</li><li>Featured on various banners and advertisements by Ganesha Operation Makassar, which are still displayed to date.</li></ul></article>
+      <article class="butir" id="exp-12"><h3><button type="button" class="buka" data-ke="experience" data-no="12"><span>Business Operations Assistant</span> – <span>Puncak Ternak Sakeang Maros</span></button></h3><p class="sub">Makassar, South Sulawesi | 2015 – 2025</p><ul><li>Assisted parents in running a family poultry farming business.</li><li>Recorded and processed cash inflow and outflow data in spreadsheets.</li><li>Weighed chickens and calculated chicken weight data.</li><li>Worked hands-on in the field, including cleaning chicken manure and handling feed.</li><li>Communicated with business partners and relations of the farm.</li></ul></article>
+      <article class="butir" id="exp-13"><h3><button type="button" class="buka" data-ke="experience" data-no="13"><span>Volunteer Teacher</span> – <span>English, Japanese, and Islamic Studies at 6 Different Schools in Remote Areas</span></button></h3><p class="sub">South Sulawesi (Bantaeng, Bulukumba, Antang, Nipa-Nipa) | 2022 – 2025</p><ul><li>Taught at 6 schools located in remote areas across South Sulawesi.</li><li>Delivered lessons in English, Japanese, Islamic studies, and other subjects.</li></ul></article>
+      <article class="butir" id="exp-14"><h3><button type="button" class="buka" data-ke="experience" data-no="14"><span>Master of Ceremony</span> – <span>Athirah TV</span></button></h3><p class="sub">Makassar, South Sulawesi | 2022 – 2025</p><ul><li>Hosted the SMA Islam Athirah Bukit Baruga graduation ceremony as the Arabic-language MC, in a team of 3 alongside English and Indonesian MCs.</li><li>Appeared on the Athirah TV YouTube channel as an MC.</li><li>Actively served as MC for various school events throughout high school.</li></ul></article>
+      <article class="butir" id="exp-15"><h3><button type="button" class="buka" data-ke="experience" data-no="15"><span>Volunteer Developer</span> – <span>Nipah Mall Expo, Coding Project “Social Media Automation Website”</span></button></h3><p class="sub">Makassar, South Sulawesi</p><ul><li>Built a prototype website for social media automation, not yet publicly hosted.</li><li>Developed the interface using HTML and the automation logic using Python and JavaScript.</li></ul></article>
+      <article class="butir" id="exp-16"><h3><button type="button" class="buka" data-ke="experience" data-no="16"><span>Volunteer</span> – <span>Athirah Bukit Baruga High School Village Observation</span></button></h3><p class="sub">Bulukumba, South Sulawesi | 2024 (2 weeks)</p><ul><li>Lived in a remote village in Bulukumba for 2 weeks, engaging directly with the community in a community service program (similar to KKN).</li><li>Cleaned the village mosque and sold second-hand clothing for the community.</li><li>Blended in with residents and helped solve local problems, creating direct positive impact for the community.</li></ul></article>
+      <article class="butir" id="exp-17"><h3><button type="button" class="buka" data-ke="experience" data-no="17"><span>Participant</span> – <span>Lo Kheng Hong Workshop at Ciputra University</span></button></h3><p class="sub">Makassar, South Sulawesi | 2024</p><ul><li>Learned from Lo Kheng Hong, widely known as “the Warren Buffett of Indonesia”.</li><li>Studied company fundamentals and fundamental analysis, how macroeconomics moves, and the mindset and motivation needed in the stock market.</li></ul></article>
+      <article class="butir" id="exp-18"><h3><button type="button" class="buka" data-ke="experience" data-no="18"><span>Leader</span> – <span>Rohis Syafaat Athirah Bukit Baruga High School</span></button></h3><p class="sub">Makassar, South Sulawesi | 2023 – 2024</p><ul><li>Led an Islamic student organization that operates independently as a Semi-Autonomous Body (Badan Semi Otonom).</li><li>Led several major work programs, including a Tabligh Akbar featuring Ustadz Icuk Rifai, a nominee in a preacher (da’i) competition on Indosiar TV.</li><li>Ran regular Islamic activities in the school prayer room (musala), such as tarbiyah study circles and iftar gatherings.</li><li>Organized religious teaching sessions at other schools.</li></ul></article>
+      <article class="butir" id="exp-19"><h3><button type="button" class="buka" data-ke="experience" data-no="19"><span>Paskibraka Field Coordinator</span> – <span>Athirah Bukit Baruga High School</span></button></h3><p class="sub">Makassar, South Sulawesi | 2023 – 2024</p><ul><li>Coordinated marching drill preparations for the school’s Indonesian Independence Day (HUT RI) ceremony.</li><li>Trained new 10th-grade students to take part in Independence Day and other flag-raising ceremonies.</li><li>Participated in the city-level Paskibraka selection.</li></ul></article>
+      <article class="butir" id="exp-20"><h3><button type="button" class="buka" data-ke="experience" data-no="20"><span>Member of the Faith and Piety Division</span> – <span>OSIS Grasena Athirah Bukit Baruga High School</span></button></h3><p class="sub">Makassar, South Sulawesi | 2022 – 2023</p><ul><li>Chaired the committee of an internal tarbiyah program featuring external speakers.</li><li>Actively contributed across almost every committee division, including events, consumption, and logistics.</li></ul></article>
+      <article class="butir" id="exp-21"><h3><button type="button" class="buka" data-ke="experience" data-no="21"><span>Member</span> – <span>PB Ukhuwah (Badminton Club)</span></button></h3><p class="sub">Makassar, South Sulawesi | 2021 – 2023</p><ul><li>Actively trained at the badminton club for 2 years.</li><li>Developed good badminton playing skills.</li></ul></article>
+      <article class="butir" id="exp-22"><h3><button type="button" class="buka" data-ke="experience" data-no="22"><span>Member</span> – <span>Exxe ‘Editor Berkelas’ Community</span></button></h3><p class="sub">Online | 2022</p><ul><li>Learned video editing using Alight Motion, CapCut, KineMaster, InShot, and Adobe After Effects.</li><li>Edited viral videos into “jedag-jedug” (beat-synced) edits to grow viewership on Instagram.</li></ul></article>
+      <article class="butir" id="exp-23"><h3><button type="button" class="buka" data-ke="experience" data-no="23"><span>Business Operations Assistant</span> – <span>Puncak Chicken</span></button></h3><p class="sub">Makassar &amp; Sidrap, South Sulawesi (2 branches) | 2020 – 2022</p><ul><li>Assisted parents in running a family fried chicken restaurant with 2 branches.</li><li>Recorded cash inflows and outflows of the business.</li><li>Learned and studied the restaurant’s recipes.</li><li>Liaised directly with business partners, including packaging suppliers.</li><li>Gave input on business operations and the restaurant’s layout and concept.</li></ul></article>
+      <article class="butir" id="exp-24"><h3><button type="button" class="buka" data-ke="experience" data-no="24"><span>Member</span> – <span>Science Olympiad Team of SD &amp; SMP Plus Al-Ashri Makassar</span></button></h3><p class="sub">Makassar, South Sulawesi | 2018 – 2020</p><ul><li>Represented the school in various university-level science olympiad competitions.</li><li>Prepared intensively by studying advanced science material beyond the school curriculum.</li></ul></article>
+      <article class="butir" id="exp-25"><h3><button type="button" class="buka" data-ke="experience" data-no="25"><span>Member (Defender)</span> – <span>Sekolah Sepak Bola (SSB) Harimau</span></button></h3><p class="sub">Makassar, South Sulawesi | 2014 – 2018</p><ul><li>Actively trained at the football school, learning the fundamentals of playing football.</li><li>Played as a defender (back) in various matches against other football schools.</li></ul></article>
+    </div>
+  </section>
+
+  <section id="awards">
+    <h2>Awards</h2>
+    <div class="daftar">
+      <article class="butir" id="award-0"><h3><button type="button" class="buka" data-ke="awards" data-no="0">3rd Place</button></h3><p class="sub">City-Level Short Religious Talk Competition</p><p class="tempat">South Sulawesi</p><p>Won 3rd place in a city-level short religious talk competition.</p></article>
+      <article class="butir" id="award-1"><h3><button type="button" class="buka" data-ke="awards" data-no="1">Gold Medal</button></h3><p class="sub">LKN Student Science Olympiad 2024, National Level</p><p class="tempat">Biology</p><p>Gold medal in Biology at the national level of the 2024 LKN Student Science Olympiad.</p></article>
+      <article class="butir" id="award-2"><h3><button type="button" class="buka" data-ke="awards" data-no="2">1st Place</button></h3><p class="sub">LKN Student Science Olympiad 2024, South Sulawesi</p><p class="tempat">Biology</p><p>Won 1st place in Biology at the South Sulawesi provincial level of the 2024 LKN Student Science Olympiad.</p></article>
+      <article class="butir" id="award-3"><h3><button type="button" class="buka" data-ke="awards" data-no="3">3rd Place</button></h3><p class="sub">Business Model Competition</p><p class="tempat">Athirah Bukit Baruga High School, held by Grasena Council and KALLA Group</p><ul><li>Designed the blueprint of “Slamet ID” (Selamat Dunia Akhirat), a platform that supports people on their hijrah journey, including Muslim converts (mualaf).</li><li>Features include curated trusted Islamic sources and a tracker to monitor a user’s Islamic learning progress.</li><li>Proposed a premium business model, generating revenue from users who pay for premium access to the platform.</li></ul></article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Find me on these platforms.</p>
+    <ul class="kontak">
+      <li><a href="https://www.linkedin.com/in/qardhawwi/" target="_blank" rel="noopener" data-nama="LinkedIn" data-akun="qardhawwi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span><b>LinkedIn</b> qardhawwi</span></a></li>
+      <li><a href="https://www.tiktok.com/@kicks.shops" target="_blank" rel="noopener" data-nama="TikTok" data-akun="@kicks.shops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span><b>TikTok</b> @kicks.shops</span></a></li>
+      <li><a href="https://www.roblox.com/games/102037921808117" target="_blank" rel="noopener" data-nama="Roblox" data-akun="Fantastic GP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.164 0 .16 18.928 18.836 24 23.84 5.072Zm8.747 15.354-5.219-1.417 1.399-5.29 5.22 1.418-1.4 5.29z"/></svg><span><b>Roblox</b> Fantastic GP</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<noscript><style>#pintu,#layar,#kaki,.alat{display:none!important}html body{position:static!important;overflow:auto!important}html body main{position:static!important;width:auto!important;max-width:860px;height:auto!important;margin:0 auto;padding:90px 24px;overflow:visible!important;clip-path:none!important;visibility:visible!important}</style></noscript>
+<script src="js/three.min.js" defer></script>
+<script src="js/alat.js" defer></script>
+<script src="js/cahaya.js" defer></script>
+<script src="js/ruangan.js" defer></script>
+<script src="js/kamera.js" defer></script>
+<script src="js/suara.js" defer></script>
+<script src="js/musik.js" defer></script>
+<script src="js/home.js" defer></script>
+<script src="js/skills.js" defer></script>
+<script src="js/pajangan.js" defer></script>
+<script src="js/experience.js" defer></script>
+<script src="js/lantai.js" defer></script>
+<script src="js/utama.js" defer></script>
+</body>
+</html>

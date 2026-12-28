@@ -8,6 +8,9 @@
   const ringan = (() => { try { return +sessionStorage.getItem('ringan') || 0; } catch (e) { return 0; } })(), simpan = (n) => { try { sessionStorage.setItem('ringan', n); } catch (e) { /* penyimpanan ditutup */ } };
   let gl, adegan, K, layar, pantulan, suasana, home, skills, pajangan, experience, lantai, jalan = false, dalam = false, waktu = 0, tingkat = 0, nyalaLampu = 0;
 
+  /* di komputer, alamat email membuka Gmail langsung karena banyak komputer tidak punya aplikasi email; di HP membuka aplikasi emailnya */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.kontak a[href^="mailto:"]').forEach((a) => { a.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(a.getAttribute('href').slice(7)); a.target = '_blank'; a.rel = 'noopener'; });
+
   /* ---------- benda yang bisa diklik ---------- */
   const sasaran = R.sasaran = [], bahanTak = new T.MeshBasicMaterial();
   R.tambahSasaran = (o) => { const m = new T.Mesh(new T.BoxGeometry(...o.kotak), bahanTak); m.visible = false; m.userData.o = o; o.grup.add(m); o.mesh = m; sasaran.push(o); return o; };

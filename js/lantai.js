@@ -15,7 +15,7 @@
       const logo = datar(new T.Mesh(new T.PlaneGeometry(1, 1), R.bahanTeks(R.teksturKanvas(c), [.42, .86, 1.35], 1.7))), ling = datar(new T.Mesh(new T.PlaneGeometry(1, 1), R.bahanTeks(cincin, [.12, .56, 1.6], 1.8)));
       const nama = datar(R.label(a.dataset.nama, .56, { tebal: 700, warna: [.72, .92, 1.15], kuat: 1.25 })), akun = datar(R.label(a.dataset.akun, .40, { warna: [.32, .66, 1.05], kuat: 1.25 })); [logo, ling, nama, akun].forEach((m) => { m.renderOrder = 2; });
       /* tautan asli di atas gambar 3D supaya bisa ditekan, dibuka di tab baru, atau disalin */
-      const t = document.createElement('a'); t.href = a.href; t.target = '_blank'; t.rel = 'noopener'; t.tabIndex = -1; t.setAttribute('aria-hidden', 'true'); wadah.appendChild(t);
+      const t = document.createElement('a'); t.href = a.href; t.target = a.target; t.rel = 'noopener'; t.tabIndex = -1; t.setAttribute('aria-hidden', 'true'); wadah.appendChild(t);
       const L = { a, t, logo, ling, nama, akun, pusat: new V3(), r: 1.7, sorot: 0, tuju: 0 };
       for (const e of [a, t]) { e.addEventListener('pointerenter', () => { L.tuju = 1; }); e.addEventListener('pointerleave', () => { L.tuju = 0; }); e.addEventListener('focus', () => { L.tuju = 1; }); e.addEventListener('blur', () => { L.tuju = 0; }); }
       return L;
@@ -29,7 +29,7 @@
         semua.forEach((L, i) => { const v = 3.7 - i * 4.0, u = -2.75; L.r = 1.55; L.ling.scale.setScalar(L.r * 2.36); L.logo.scale.setScalar(L.r * 1.12); taruh(L.ling, u, v); taruh(L.logo, u, v); L.nama.scale.setScalar(1.12); L.akun.scale.setScalar(1.06); taruh(L.nama, -.75 + L.nama.userData.lebar * .56, v + .36); taruh(L.akun, -.75 + L.akun.userData.lebar * .53, v - .40); L.kotak = [u - 1.7, 5.2, v - 1.7, v + 1.7]; });
       } else {
         judul.scale.setScalar(1.15); taruh(judul, 0, 3.35);
-        semua.forEach((L, i) => { const u = (i - 1) * 6.2, v = .0; L.r = 1.72; L.ling.scale.setScalar(L.r * 2.36); L.logo.scale.setScalar(L.r * 1.12); taruh(L.ling, u, v); taruh(L.logo, u, v); L.nama.scale.setScalar(1.1); L.akun.scale.setScalar(1.08); taruh(L.nama, u, -2.45); taruh(L.akun, u, -3.16); L.kotak = [u - 2.2, u + 2.2, -3.6, 2.2]; });
+        semua.forEach((L, i) => { const u = (i - 1) * 6.2, v = .0; L.r = 1.72; L.ling.scale.setScalar(L.r * 2.36); L.logo.scale.setScalar(L.r * 1.12); taruh(L.ling, u, v); taruh(L.logo, u, v); L.nama.scale.setScalar(1.1); L.akun.scale.setScalar(1.08); taruh(L.nama, u, -2.45); taruh(L.akun, u, -3.16); L.kotak = [u - 2.9, u + 2.9, -3.7, 2.2]; });
       }
       grup.updateMatrixWorld(true);
     };
